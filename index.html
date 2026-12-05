@@ -3,885 +3,2027 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Могать Эрика</title>
+  <title>БОЧКОЛЁТ — Re mobile</title>
   <style>
     * {
       box-sizing: border-box;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-tap-highlight-color: transparent;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: linear-gradient(180deg, #5ba4e5 0%, #99ccf5 55%, #f4d8b4 100%);
-      min-height: 100vh;
-      min-height: 100dvh;
+    html, body {
+      width: 100%;
+      height: 100%;
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      color: #2b1808;
+      background: #0b132b;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      color: #ffffff;
+    }
+
+    #game-wrap {
       position: relative;
-      touch-action: manipulation;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: linear-gradient(180deg, #1677ff 0%, #56b4ff 55%, #b8e3ff 100%);
     }
 
-    /* Облака на фоне */
-    .cloud {
-      position: absolute;
-      background: rgba(255, 255, 255, 0.78);
-      border-radius: 999px;
-      pointer-events: none;
-      z-index: 0;
-      animation: floatCloud linear infinite;
-    }
-    .cloud::before, .cloud::after {
-      content: "";
-      position: absolute;
-      background: inherit;
-      border-radius: 50%;
-    }
-    .c1 { width: 150px; height: 48px; top: 10%; left: -170px; animation-duration: 34s; }
-    .c1::before { width: 65px; height: 65px; top: -30px; left: 22px; }
-    .c1::after { width: 52px; height: 52px; top: -20px; left: 74px; }
-
-    .c2 { width: 190px; height: 56px; top: 24%; left: -210px; animation-duration: 44s; animation-delay: -15s; opacity: 0.65; }
-    .c2::before { width: 82px; height: 82px; top: -38px; left: 28px; }
-    .c2::after { width: 64px; height: 64px; top: -25px; left: 95px; }
-
-    .c3 { width: 130px; height: 42px; top: 42%; left: -150px; animation-duration: 29s; animation-delay: -7s; opacity: 0.55; }
-    .c3::before { width: 55px; height: 55px; top: -24px; left: 18px; }
-
-    @keyframes floatCloud {
-      from { transform: translate3d(0, 0, 0); }
-      to { transform: translate3d(calc(100vw + 380px), 0, 0); }
-    }
-
-    /* Верхняя панель */
-    header {
-      width: 100%;
-      max-width: 680px;
-      padding: 12px 16px 6px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      z-index: 10;
-    }
-
-    .title-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      width: 100%;
-      gap: 8px;
-    }
-
-    h1 {
-      font-size: clamp(1.3rem, 4.5vw, 1.9rem);
-      font-weight: 900;
-      color: #fff;
-      text-shadow: 0 3px 0 #8a4b14, 0 5px 14px rgba(0, 0, 0, 0.25);
-      letter-spacing: 0.4px;
-    }
-
-    .top-actions {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-
-    .mini-btn {
-      background: rgba(255, 255, 255, 0.92);
-      border: 2px solid #b5651d;
-      color: #5c2d06;
-      font-weight: 700;
-      font-size: 0.78rem;
-      padding: 6px 10px;
-      border-radius: 12px;
-      cursor: pointer;
-      box-shadow: 0 3px 0 #8a4b14;
-      transition: transform 0.08s;
-      touch-action: manipulation;
-    }
-    .mini-btn:active {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 #8a4b14;
-    }
-
-    .hud {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      width: 100%;
-    }
-
-    .stat-card {
-      background: rgba(255, 250, 240, 0.94);
-      border: 2.5px solid #c67628;
-      border-radius: 14px;
-      padding: 6px 10px;
-      text-align: center;
-      box-shadow: 0 4px 0 #8a4b14;
-    }
-
-    .stat-label {
-      font-size: 0.68rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: #8a4b14;
-      letter-spacing: 0.5px;
-    }
-
-    .stat-value {
-      font-size: 1.35rem;
-      font-weight: 900;
-      color: #2b1808;
-      line-height: 1.15;
-    }
-
-    .combo-pill {
-      display: inline-block;
-      background: #ff6b00;
-      color: #fff;
-      font-size: 0.75rem;
-      font-weight: 900;
-      padding: 2px 8px;
-      border-radius: 999px;
-      margin-left: 4px;
-      vertical-align: middle;
-      opacity: 0;
-      transform: scale(0.8);
-      transition: all 0.15s ease;
-    }
-    .combo-pill.active {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    /* Игровое поле с 6 батонами */
-    .board {
-      width: 100%;
-      max-width: 640px;
-      flex: 1;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: repeat(2, 1fr);
-      gap: 10px;
-      padding: 12px 14px 22px;
-      z-index: 5;
-      align-items: end;
-    }
-
-    @media (max-width: 480px) {
-      .board {
-        grid-template-columns: repeat(2, 1fr);
-        grid-template-rows: repeat(3, 1fr);
-        gap: 8px;
-        padding: 8px 12px 16px;
-      }
-    }
-
-    .hole {
-      position: relative;
-      height: 100%;
-      min-height: 150px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-
-    /* Зона появления существа */
-    .creature-slot {
-      position: absolute;
-      bottom: 34px;
-      width: 132px;
-      height: 148px;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      pointer-events: none;
-      z-index: 2;
-    }
-
-    .creature {
-      width: 122px;
-      height: 138px;
-      transform: translate3d(0, 115%, 0) scale(0.85);
-      opacity: 0;
-      transition: transform 0.18s cubic-bezier(0.22, 1.35, 0.45, 1), opacity 0.12s ease;
-      pointer-events: auto;
-      cursor: pointer;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      position: relative;
-      filter: drop-shadow(0 6px 8px rgba(0,0,0,0.28));
-      will-change: transform, opacity;
-    }
-
-    .hole.up .creature {
-      transform: translate3d(0, 0%, 0) scale(1);
-      opacity: 1;
-    }
-
-    .hole.bonked .creature {
-      transform: translate3d(0, 14%, 0) scale(1.22, 0.72);
-      filter: drop-shadow(0 3px 6px rgba(255, 110, 0, 0.65)) brightness(1.12);
-    }
-
-    .creature img, .creature svg {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      border-radius: 26px;
-      pointer-events: none;
-    }
-
-    .hole.golden .creature {
-      filter: drop-shadow(0 0 12px #ffd700) drop-shadow(0 4px 10px rgba(255, 180, 0, 0.85));
-    }
-
-    .crown {
-      position: absolute;
-      top: -16px;
-      font-size: 1.5rem;
-      display: none;
-      animation: bobCrown 0.5s infinite alternate;
-      pointer-events: none;
-    }
-    .hole.golden .crown {
+    canvas#game {
       display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
     }
 
-    @keyframes bobCrown {
-      from { transform: translateY(0) rotate(-6deg); }
-      to { transform: translateY(-4px) rotate(6deg); }
+    .hud-top {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 10;
+      pointer-events: none;
     }
 
-    /* Небесный батон */
-    .loaf {
-      position: relative;
-      width: 96%;
-      max-width: 175px;
-      height: 52px;
-      background: radial-gradient(ellipse at 50% 25%, #f5b963 0%, #d4822a 65%, #9c5211 100%);
-      border-radius: 50% 50% 42% 42% / 65% 65% 35% 35%;
-      border: 2.5px solid #7d3e08;
-      box-shadow: 0 8px 16px rgba(65, 32, 4, 0.35), inset 0 5px 8px rgba(255, 232, 185, 0.65);
-      z-index: 3;
+    .hud-left, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(13, 20, 42, 0.72);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .pill strong {
+      font-size: 16px;
+      color: #ff6ec7;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(13, 20, 42, 0.75);
+      color: #fff;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(25, 38, 76, 0.9);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.93);
+    }
+
+    .boost-box {
+      position: absolute;
+      top: 66px;
+      left: 14px;
+      z-index: 10;
+      width: 196px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      background: rgba(13, 20, 42, 0.68);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      pointer-events: none;
+    }
+
+    .boost-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 5px;
+      color: #d9ecff;
+    }
+
+    .boost-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
       overflow: hidden;
     }
 
-    /* Надрезы на батоне */
-    .loaf::before {
-      content: "";
-      position: absolute;
-      inset: 6px 18px;
-      background: repeating-linear-gradient(
-        -55deg,
-        transparent 0px,
-        transparent 16px,
-        rgba(125, 62, 8, 0.55) 16px,
-        rgba(255, 224, 170, 0.6) 20px,
-        transparent 23px
-      );
-      border-radius: 40%;
+    .boost-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #1677ff, #ff2e93);
+      transition: width 0.08s linear;
     }
 
-    /* Всплывающий текст при тыке */
-    .pop-text {
-      position: fixed;
-      font-weight: 900;
-      font-size: 1.25rem;
-      color: #fff;
-      text-shadow: 0 2px 0 #7d3e08, 0 0 10px rgba(255, 140, 0, 0.8);
-      pointer-events: none;
-      z-index: 50;
-      animation: floatUp 0.65s ease-out forwards;
-      white-space: nowrap;
-    }
-
-    @keyframes floatUp {
-      0% { opacity: 1; transform: translate(-50%, 0) scale(0.7); }
-      35% { transform: translate(-50%, -22px) scale(1.15); }
-      100% { opacity: 0; transform: translate(-50%, -58px) scale(0.95); }
-    }
-
-    /* Крошки */
-    .crumb {
-      position: fixed;
-      width: 8px;
-      height: 8px;
-      background: #e59a3c;
-      border: 1px solid #8a4b14;
-      border-radius: 3px;
-      pointer-events: none;
-      z-index: 45;
-    }
-
-    /* Стартовый и финальный оверлей */
     .overlay {
-      position: fixed;
+      position: absolute;
       inset: 0;
-      background: rgba(34, 18, 4, 0.68);
-      -webkit-backdrop-filter: blur(5px);
-      backdrop-filter: blur(5px);
+      z-index: 20;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 18px;
-      z-index: 100;
+      padding: 20px;
+      background: rgba(8, 13, 29, 0.56);
+      backdrop-filter: blur(5px);
     }
+
     .overlay.hidden {
       display: none;
     }
 
-    .modal {
-      background: #fff9ef;
-      border: 3.5px solid #c67628;
+    .card {
+      width: 100%;
+      max-width: 430px;
+      background: linear-gradient(160deg, rgba(19, 29, 58, 0.96), rgba(11, 17, 36, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 24px;
-      max-width: 410px;
-      width: 100%;
-      padding: 22px 20px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48);
       text-align: center;
-      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.38);
     }
 
-    .preview-box {
-      width: 132px;
-      height: 146px;
-      margin: 0 auto 12px;
-      border-radius: 22px;
-      background: linear-gradient(180deg, #74b9ff, #dfe6e9);
-      border: 3px solid #c67628;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      box-shadow: 0 6px 14px rgba(138, 75, 20, 0.25);
+    .badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #1677ff, #ff2e93);
+      color: #fff;
+      margin-bottom: 10px;
     }
 
-    .preview-box img, .preview-box svg {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+    h1 {
+      font-size: 28px;
+      line-height: 1.15;
+      margin-bottom: 8px;
+      letter-spacing: 0.4px;
     }
 
-    .modal h2 {
-      font-size: 1.65rem;
-      font-weight: 900;
-      color: #5c2d06;
-      margin-bottom: 6px;
+    .subtitle {
+      font-size: 14px;
+      line-height: 1.45;
+      color: #c8daf5;
+      margin-bottom: 16px;
     }
 
-    .modal p {
-      font-size: 0.94rem;
-      color: #6b3e16;
-      line-height: 1.4;
+    .hazards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      text-align: left;
       margin-bottom: 14px;
     }
 
-    .primary-btn {
-      width: 100%;
-      background: linear-gradient(180deg, #ff9f1c 0%, #e66b00 100%);
-      color: #fff;
-      font-size: 1.15rem;
-      font-weight: 900;
-      border: 2.5px solid #8a4b14;
+    .hazard-chip {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 12px;
+      line-height: 1.3;
+      color: #e4efff;
+    }
+
+    .hazard-chip b {
+      display: block;
+      color: #ff77c8;
+      margin-bottom: 2px;
+    }
+
+    .controls-hint {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 16px;
-      padding: 13px 18px;
-      cursor: pointer;
-      box-shadow: 0 5px 0 #8a4b14;
-      margin-bottom: 10px;
-      transition: transform 0.08s;
-      touch-action: manipulation;
-    }
-    .primary-btn:active {
-      transform: translateY(3px);
-      box-shadow: 0 2px 0 #8a4b14;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #dceaff;
+      margin-bottom: 18px;
+      text-align: left;
     }
 
-    .secondary-btn {
-      width: 100%;
-      background: #fff;
-      color: #6b3e16;
-      font-size: 0.9rem;
-      font-weight: 800;
-      border: 2px solid #c67628;
+    .controls-hint strong {
+      color: #ffffff;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 14px;
-      padding: 10px 14px;
+      padding: 10px 8px;
+    }
+
+    .stat-box span {
+      display: block;
+      font-size: 11px;
+      color: #9cb6de;
+      margin-bottom: 4px;
+    }
+
+    .stat-box strong {
+      font-size: 18px;
+      color: #fff;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(90deg, #1677ff 0%, #ff2e93 100%);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
       cursor: pointer;
-      margin-bottom: 8px;
-      touch-action: manipulation;
+      box-shadow: 0 10px 26px rgba(255, 46, 147, 0.35);
+      transition: transform 0.12s ease, filter 0.15s ease;
     }
 
-    .hint {
-      font-size: 0.78rem;
-      color: #8a5a2b;
-      margin-top: 6px;
+    .btn-primary:hover {
+      filter: brightness(1.06);
     }
 
-    input[type="file"] {
-      display: none;
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .toast {
+      position: absolute;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(13, 20, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 12px;
+      font-weight: 700;
+      color: #eaf3ff;
+      pointer-events: none;
+      opacity: 0.92;
+      white-space: nowrap;
     }
   </style>
 </head>
 <body>
+  <div id="game-wrap">
+    <canvas id="game"></canvas>
 
-  <div class="cloud c1"></div>
-  <div class="cloud c2"></div>
-  <div class="cloud c3"></div>
-
-  <header>
-    <div class="title-bar">
-      <h1>🥖 Могать Эрика</h1>
-      <div class="top-actions">
-        <button type="button" class="mini-btn" id="uploadTriggerTop" title="Поставить своё фото">📷 Фото</button>
-        <button type="button" class="mini-btn" id="soundBtn" title="Звук">🔊 Звук</button>
+    <div class="hud-top">
+      <div class="hud-left">
+        <div class="pill">ОЧКИ: <strong id="score-val">0</strong></div>
+        <div class="pill">АЙФОНЫ: <strong id="iphones-val">0</strong></div>
+        <div class="pill">РЕКОРД: <strong id="best-val">0</strong></div>
+      </div>
+      <div class="hud-right">
+        <button class="icon-btn" id="theme-btn" title="День / Закат">☀</button>
+        <button class="icon-btn" id="sound-btn" title="Звук">🔊</button>
+        <button class="icon-btn" id="pause-btn" title="Пауза">❚❚</button>
       </div>
     </div>
 
-    <div class="hud">
-      <div class="stat-card">
-        <div class="stat-label">Очки</div>
-        <div class="stat-value"><span id="score">0</span><span class="combo-pill" id="comboBadge">x2</span></div>
+    <div class="boost-box">
+      <div class="boost-label">
+        <span>ТУРБО-БОЧКА</span>
+        <span id="boost-status">0%</span>
       </div>
-      <div class="stat-card">
-        <div class="stat-label">Время</div>
-        <div class="stat-value"><span id="timeLeft">30</span>с</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Рекорд</div>
-        <div class="stat-value" id="bestScore">0</div>
+      <div class="boost-track">
+        <div class="boost-fill" id="boost-fill"></div>
       </div>
     </div>
-  </header>
 
-  <main class="board" id="board">
-    <div class="hole" data-index="0">
-      <div class="creature-slot"><div class="creature"><span class="crown">👑</span></div></div>
-      <div class="loaf"></div>
-    </div>
-    <div class="hole" data-index="1">
-      <div class="creature-slot"><div class="creature"><span class="crown">👑</span></div></div>
-      <div class="loaf"></div>
-    </div>
-    <div class="hole" data-index="2">
-      <div class="creature-slot"><div class="creature"><span class="crown">👑</span></div></div>
-      <div class="loaf"></div>
-    </div>
-    <div class="hole" data-index="3">
-      <div class="creature-slot"><div class="creature"><span class="crown">👑</span></div></div>
-      <div class="loaf"></div>
-    </div>
-    <div class="hole" data-index="4">
-      <div class="creature-slot"><div class="creature"><span class="crown">👑</span></div></div>
-      <div class="loaf"></div>
-    </div>
-    <div class="hole" data-index="5">
-      <div class="creature-slot"><div class="creature"><span class="crown">👑</span></div></div>
-      <div class="loaf"></div>
-    </div>
-  </main>
+    <div class="toast" id="toast">Удерживай клик / касание или ↑ / W / Space — вверх, отпусти — снижение</div>
 
-  <input type="file" id="photoInput" accept="image/*" />
+    <div class="overlay" id="start-overlay">
+      <div class="card">
+        <div class="badge">Re mobile Arcade</div>
+        <h1>БОЧКОЛЁТ</h1>
+        <p class="subtitle">
+          Лови айфоны в воздухе и плавно облетай небесные препятствия на фирменном бочколёте Re mobile!
+        </p>
 
-  <!-- Стартовый экран -->
-  <div class="overlay" id="startOverlay">
-    <div class="modal">
-      <div class="preview-box" id="previewBox"></div>
-      <h2 id="modalTitle">Могать Эрика!</h2>
-      <p id="modalDesc">Тыкай по существу, как только оно выпрыгивает из-за небесных батонов! Лови золотого Эрика в короне ради бонусного времени.</p>
-      <button type="button" class="primary-btn" id="startBtn">Играть!</button>
-      <button type="button" class="secondary-btn" id="uploadTriggerModal">📷 Загрузить фото с устройства</button>
-      <div class="hint" id="photoStatus">На iPhone открывайте файл в Safari (через «Поделиться» → «В Safari») для лучшей работы.</div>
+        <div class="hazards-grid">
+          <div class="hazard-chip">
+            <b>⚡ Грозовые тучи</b>
+            Короткий разряд вниз — легко облететь
+          </div>
+          <div class="hazard-chip">
+            <b>🌪️ Ветровые кольца</b>
+            Мягко подкидывают или опускают
+          </div>
+          <div class="hazard-chip">
+            <b>🎈 Шар + мина</b>
+            Плавное покачивание с широким пролётом
+          </div>
+          <div class="hazard-chip">
+            <b>🚁 Небесный дрон</b>
+            Спокойная волна на средней скорости
+          </div>
+        </div>
+
+        <div class="controls-hint">
+          <strong>Управление:</strong><br />
+          • Удерживай <strong>ЛКМ / палец / W / ↑ / Space</strong> — набор высоты<br />
+          • Отпусти — плавное снижение<br />
+          • <strong>Shift / E / Двойной тап</strong> — турбо-рывок при 100% шкалы<br />
+          • <strong>P / Esc</strong> — пауза
+        </div>
+        <button class="btn-primary" id="start-btn">ВЗЛЕТАЕМ!</button>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="pause-overlay">
+      <div class="card">
+        <div class="badge">Пауза</div>
+        <h1>ПОЛЁТ НА ПАУЗЕ</h1>
+        <p class="subtitle">Пропеллер остывает, айфоны ждут.</p>
+        <button class="btn-primary" id="resume-btn">ПРОДОЛЖИТЬ</button>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="gameover-overlay">
+      <div class="card">
+        <div class="badge">Посадка завершена</div>
+        <h1>БОЧКА ПРИЗЕМЛИЛАСЬ</h1>
+        <p class="subtitle" id="gameover-reason">Столкновение с препятствием.</p>
+        <div class="stats-row">
+          <div class="stat-box">
+            <span>ОЧКИ</span>
+            <strong id="final-score">0</strong>
+          </div>
+          <div class="stat-box">
+            <span>АЙФОНЫ</span>
+            <strong id="final-iphones">0</strong>
+          </div>
+          <div class="stat-box">
+            <span>РЕКОРД</span>
+            <strong id="final-best">0</strong>
+          </div>
+        </div>
+        <button class="btn-primary" id="restart-btn">ЕЩЁ ПОЛЁТ</button>
+      </div>
     </div>
   </div>
 
   <script>
-    // Встроенный векторный спрайт существа с фотографии (без градиентов внутри SVG ради стабильного рендера в WebKit/iOS)
-    const FALLBACK_SVG = `
-      <svg viewBox="0 0 200 220" width="122" height="138" xmlns="http://www.w3.org/2000/svg">
-        <!-- Маленькие ручки по бокам -->
-        <g fill="#dfb092" stroke="#8a583c" stroke-width="2.5" stroke-linecap="round">
-          <path d="M 38 82 Q 18 76 16 62 Q 15 54 22 56 Q 26 64 42 70 Z"/>
-          <circle cx="17" cy="54" r="3"/>
-          <path d="M 162 82 Q 182 76 184 62 Q 185 54 178 56 Q 174 64 158 70 Z"/>
-          <circle cx="183" cy="54" r="3"/>
-        </g>
+    (function () {
+      const canvas = document.getElementById("game");
+      const ctx = canvas.getContext("2d");
 
-        <!-- Маленькие ножки снизу -->
-        <g fill="#d6a080" stroke="#8a583c" stroke-width="2.5" stroke-linecap="round">
-          <path d="M 65 182 L 62 204 L 52 208 L 70 208 L 74 185 Z"/>
-          <path d="M 135 182 L 138 204 L 148 208 L 130 208 L 126 185 Z"/>
-        </g>
+      const scoreEl = document.getElementById("score-val");
+      const iphonesEl = document.getElementById("iphones-val");
+      const bestEl = document.getElementById("best-val");
+      const boostFillEl = document.getElementById("boost-fill");
+      const boostStatusEl = document.getElementById("boost-status");
+      const toastEl = document.getElementById("toast");
 
-        <!-- Пухлое тельце со складками -->
-        <ellipse cx="102" cy="134" rx="64" ry="56" fill="#dca686" stroke="#8a583c" stroke-width="2.5"/>
-        <ellipse cx="96" cy="126" rx="52" ry="42" fill="#ecc2a7" opacity="0.55"/>
-        <!-- Складки на животе -->
-        <path d="M 46 132 Q 100 156 156 128" fill="none" stroke="#9e684b" stroke-width="4" stroke-linecap="round"/>
-        <path d="M 52 152 Q 102 174 150 148" fill="none" stroke="#9e684b" stroke-width="3.5" stroke-linecap="round"/>
-        <path d="M 64 170 Q 102 186 138 168" fill="none" stroke="#9e684b" stroke-width="3" stroke-linecap="round"/>
+      const startOverlay = document.getElementById("start-overlay");
+      const pauseOverlay = document.getElementById("pause-overlay");
+      const gameoverOverlay = document.getElementById("gameover-overlay");
 
-        <!-- Голова -->
-        <ellipse cx="100" cy="74" rx="50" ry="52" fill="#f3c5a6" stroke="#8a583c" stroke-width="2.5"/>
+      const startBtn = document.getElementById("start-btn");
+      const resumeBtn = document.getElementById("resume-btn");
+      const restartBtn = document.getElementById("restart-btn");
+      const pauseBtn = document.getElementById("pause-btn");
+      const soundBtn = document.getElementById("sound-btn");
+      const themeBtn = document.getElementById("theme-btn");
 
-        <!-- Причёска с чёлкой -->
-        <path d="M 50 64 C 46 28, 75 12, 106 14 C 136 16, 154 34, 150 64 C 145 45, 132 38, 114 40 C 95 42, 74 36, 56 54 Z" fill="#7c5635"/>
-        <path d="M 66 20 Q 95 6 128 22 Q 104 28 74 34 Z" fill="#a67c52" opacity="0.65"/>
+      const finalScoreEl = document.getElementById("final-score");
+      const finalIphonesEl = document.getElementById("final-iphones");
+      const finalBestEl = document.getElementById("final-best");
+      const gameoverReasonEl = document.getElementById("gameover-reason");
 
-        <!-- Брови -->
-        <path d="M 64 56 Q 76 51 88 55" fill="none" stroke="#4a311b" stroke-width="3.2" stroke-linecap="round"/>
-        <path d="M 112 55 Q 124 51 136 56" fill="none" stroke="#4a311b" stroke-width="3.2" stroke-linecap="round"/>
+      const STORAGE_KEY = "bochkolet_remobile_best_v5";
 
-        <!-- Глаза -->
-        <ellipse cx="77" cy="67" rx="8" ry="5.5" fill="#ffffff"/>
-        <circle cx="78" cy="67" r="3.6" fill="#2d1e12"/>
-        <circle cx="79.2" cy="65.8" r="1.2" fill="#ffffff"/>
-
-        <ellipse cx="123" cy="67" rx="8" ry="5.5" fill="#ffffff"/>
-        <circle cx="122" cy="67" r="3.6" fill="#2d1e12"/>
-        <circle cx="123.2" cy="65.8" r="1.2" fill="#ffffff"/>
-
-        <!-- Очки в тёмной оправе -->
-        <g fill="none" stroke="#1e1b18" stroke-width="4.2" stroke-linejoin="round">
-          <rect x="57" y="57" width="38" height="22" rx="6"/>
-          <rect x="105" y="57" width="38" height="22" rx="6"/>
-          <path d="M 95 65 Q 100 62 105 65"/>
-          <line x1="50" y1="64" x2="57" y2="64"/>
-          <line x1="143" y1="64" x2="150" y2="64"/>
-        </g>
-
-        <!-- Нос -->
-        <path d="M 98 70 Q 93 84 100 86 Q 106 86 105 82" fill="none" stroke="#a86f50" stroke-width="2.6" stroke-linecap="round"/>
-
-        <!-- Добрая улыбка -->
-        <path d="M 79 97 Q 100 111 121 97" fill="none" stroke="#7d3c28" stroke-width="3.5" stroke-linecap="round"/>
-        <path d="M 88 104 Q 100 109 112 104" fill="none" stroke="#b86b52" stroke-width="2" stroke-linecap="round"/>
-      </svg>
-    `;
-
-    let customImageDataUrl = null;
-    try {
-      customImageDataUrl = localStorage.getItem("mogat_erika_photo");
-    } catch (e) {}
-
-    const holes = Array.from(document.querySelectorAll(".hole"));
-    const previewBox = document.getElementById("previewBox");
-    const scoreEl = document.getElementById("score");
-    const timeLeftEl = document.getElementById("timeLeft");
-    const bestScoreEl = document.getElementById("bestScore");
-    const comboBadge = document.getElementById("comboBadge");
-    const startOverlay = document.getElementById("startOverlay");
-    const modalTitle = document.getElementById("modalTitle");
-    const modalDesc = document.getElementById("modalDesc");
-    const startBtn = document.getElementById("startBtn");
-    const photoInput = document.getElementById("photoInput");
-    const soundBtn = document.getElementById("soundBtn");
-    const photoStatus = document.getElementById("photoStatus");
-
-    let score = 0;
-    let bestScore = 0;
-    try {
-      bestScore = parseInt(localStorage.getItem("mogat_erika_best") || "0", 10) || 0;
-    } catch (e) {}
-    bestScoreEl.textContent = bestScore;
-
-    let timeLeft = 30;
-    let combo = 1;
-    let lastHitTime = 0;
-    let gameActive = false;
-    let soundEnabled = true;
-    let spawnTimer = null;
-    let countdownTimer = null;
-    const holeTimers = new Map();
-
-    // Отрисовка спрайта во всех лунках и превью
-    function renderSprites() {
-      const markup = customImageDataUrl
-        ? `<img src="${customImageDataUrl}" alt="Эрик" />`
-        : FALLBACK_SVG;
-
-      previewBox.innerHTML = markup;
-      holes.forEach((hole) => {
-        const creature = hole.querySelector(".creature");
-        const crown = creature.querySelector(".crown");
-        creature.innerHTML = "";
-        if (crown) creature.appendChild(crown);
-        creature.insertAdjacentHTML("beforeend", markup);
-      });
-    }
-
-    renderSprites();
-
-    // Загрузка своего фото
-    function openPhotoPicker(e) {
-      if (e) e.stopPropagation();
-      photoInput.value = "";
-      photoInput.click();
-    }
-
-    document.getElementById("uploadTriggerTop").addEventListener("click", openPhotoPicker);
-    document.getElementById("uploadTriggerModal").addEventListener("click", openPhotoPicker);
-
-    photoInput.addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        customImageDataUrl = ev.target.result;
+      function loadBestScore() {
         try {
-          localStorage.setItem("mogat_erika_photo", customImageDataUrl);
-        } catch (err) {}
-        renderSprites();
-        photoStatus.textContent = "Фото загружено! Жми «Играть!»";
-      };
-      reader.readAsDataURL(file);
-    });
-
-    // Звук через Web Audio API
-    let audioCtx = null;
-    function playBonkSound(isGolden) {
-      if (!soundEnabled) return;
-      try {
-        if (!audioCtx) {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
-          if (!Ctx) return;
-          audioCtx = new Ctx();
-        }
-        if (audioCtx.state === "suspended") {
-          audioCtx.resume().catch(() => {});
-        }
-
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = isGolden ? "triangle" : "sine";
-
-        const now = audioCtx.currentTime;
-        const baseFreq = isGolden ? 520 : 240 + Math.min(combo * 35, 220);
-        osc.frequency.setValueAtTime(baseFreq, now);
-        osc.frequency.exponentialRampToValueAtTime(isGolden ? 880 : 95, now + 0.14);
-
-        gain.gain.setValueAtTime(0.28, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.16);
-      } catch (e) {}
-    }
-
-    soundBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      soundEnabled = !soundEnabled;
-      soundBtn.textContent = soundEnabled ? "🔊 Звук" : "🔇 Без звука";
-    });
-
-    // Визуальные эффекты при тыке
-    const PHRASES = ["БОНЬК!", "МЯГКО!", "ХРУСТ!", "ТЫК!", "МОГНУЛ!", "БАТОН!"];
-
-    function spawnEffects(x, y, text) {
-      const pop = document.createElement("div");
-      pop.className = "pop-text";
-      pop.textContent = text;
-      pop.style.left = x + "px";
-      pop.style.top = y + "px";
-      document.body.appendChild(pop);
-      setTimeout(() => pop.remove(), 660);
-
-      for (let i = 0; i < 7; i++) {
-        const crumb = document.createElement("div");
-        crumb.className = "crumb";
-        crumb.style.left = x + "px";
-        crumb.style.top = y + "px";
-        document.body.appendChild(crumb);
-
-        const angle = (Math.PI * 2 * i) / 7 + Math.random() * 0.5;
-        const dist = 35 + Math.random() * 45;
-        const dx = Math.cos(angle) * dist;
-        const dy = Math.sin(angle) * dist - 15;
-
-        if (typeof crumb.animate === "function") {
-          const anim = crumb.animate(
-            [
-              { transform: "translate3d(0, 0, 0) scale(1)", opacity: 1 },
-              { transform: `translate3d(${dx}px, ${dy}px, 0) scale(0.3)`, opacity: 0 }
-            ],
-            { duration: 420, easing: "ease-out" }
-          );
-          anim.onfinish = () => crumb.remove();
-        } else {
-          setTimeout(() => crumb.remove(), 420);
+          const val = parseInt(localStorage.getItem(STORAGE_KEY) || "0", 10);
+          return Number.isFinite(val) && val > 0 ? val : 0;
+        } catch (_) {
+          return 0;
         }
       }
-    }
 
-    function updateComboBadge() {
-      if (combo > 1) {
-        comboBadge.textContent = "x" + combo;
-        comboBadge.classList.add("active");
-      } else {
-        comboBadge.classList.remove("active");
+      function saveBestScore(val) {
+        try {
+          localStorage.setItem(STORAGE_KEY, String(val));
+        } catch (_) {}
       }
-    }
 
-    function hideHole(hole) {
-      hole.classList.remove("up", "bonked", "golden");
-      if (holeTimers.has(hole)) {
-        clearTimeout(holeTimers.get(hole));
-        holeTimers.delete(hole);
-      }
-    }
+      let bestScore = loadBestScore();
+      bestEl.textContent = bestScore;
 
-    function popRandomHole() {
-      if (!gameActive) return;
+      // Audio synthesizer
+      let audioCtx = null;
+      let soundEnabled = true;
 
-      const available = holes.filter((h) => !h.classList.contains("up"));
-      if (available.length > 0) {
-        const hole = available[Math.floor(Math.random() * available.length)];
-        const isGolden = Math.random() < 0.16;
-
-        hole.classList.remove("bonked");
-        hole.classList.toggle("golden", isGolden);
-        hole.classList.add("up");
-
-        const stayDuration = isGolden
-          ? 780
-          : Math.max(540, 1050 - (30 - timeLeft) * 14);
-
-        const timer = setTimeout(() => {
-          if (hole.classList.contains("up") && !hole.classList.contains("bonked")) {
-            combo = 1;
-            updateComboBadge();
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (AudioContextClass) {
+              audioCtx = new AudioContextClass();
+            }
           }
-          hideHole(hole);
-        }, stayDuration);
-
-        holeTimers.set(hole, timer);
+          if (audioCtx && audioCtx.state === "suspended") {
+            audioCtx.resume().catch(() => {});
+          }
+          return audioCtx;
+        } catch (_) {
+          return null;
+        }
       }
 
-      const nextDelay = Math.max(340, 760 - (30 - timeLeft) * 11);
-      spawnTimer = setTimeout(popRandomHole, nextDelay);
-    }
-
-    function handleWhack(hole, e) {
-      if (!gameActive) return;
-      if (!hole.classList.contains("up") || hole.classList.contains("bonked")) return;
-
-      hole.classList.add("bonked");
-
-      const now = Date.now();
-      if (now - lastHitTime < 1250) {
-        combo = Math.min(5, combo + 1);
-      } else {
-        combo = 1;
-      }
-      lastHitTime = now;
-      updateComboBadge();
-
-      const isGolden = hole.classList.contains("golden");
-      const gained = (isGolden ? 50 : 10) * combo;
-      score += gained;
-      scoreEl.textContent = score;
-
-      if (isGolden) {
-        timeLeft = Math.min(60, timeLeft + 2);
-        timeLeftEl.textContent = timeLeft;
+      function playTone(freq, endFreq, duration, type, gainPeak) {
+        const ctxAudio = ensureAudio();
+        if (!ctxAudio) return;
+        try {
+          const now = ctxAudio.currentTime;
+          const osc = ctxAudio.createOscillator();
+          const gain = ctxAudio.createGain();
+          osc.type = type || "sine";
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq && endFreq !== freq) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(30, endFreq), now + duration);
+          }
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(gainPeak || 0.11, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+          osc.connect(gain);
+          gain.connect(ctxAudio.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (_) {}
       }
 
-      playBonkSound(isGolden);
+      function playPickupSound(combo) {
+        const pitchBoost = Math.min(combo, 7) * 40;
+        playTone(620 + pitchBoost, 960 + pitchBoost, 0.13, "triangle", 0.12);
+      }
 
-      const rect = hole.getBoundingClientRect();
-      const touch = e.changedTouches && e.changedTouches[0];
-      const clientX = (touch && touch.clientX) || e.clientX || rect.left + rect.width / 2;
-      const clientY = (touch && touch.clientY) || e.clientY || rect.top + rect.height / 3;
+      function playBoostSound() {
+        playTone(180, 520, 0.3, "sawtooth", 0.11);
+      }
 
-      const label = isGolden
-        ? `👑 +${gained} (+2с)`
-        : `${PHRASES[Math.floor(Math.random() * PHRASES.length)]} +${gained}`;
-      spawnEffects(clientX, clientY, label);
+      function playWindSound() {
+        playTone(340, 490, 0.16, "sine", 0.06);
+      }
 
-      if (holeTimers.has(hole)) clearTimeout(holeTimers.get(hole));
-      const hideTimer = setTimeout(() => hideHole(hole), 210);
-      holeTimers.set(hole, hideTimer);
-    }
+      function playZapSound() {
+        playTone(1100, 180, 0.14, "square", 0.05);
+      }
 
-    holes.forEach((hole) => {
-      let touchHandled = false;
-      hole.addEventListener("touchstart", (e) => {
-        touchHandled = true;
-        handleWhack(hole, e);
-      }, { passive: true });
-      hole.addEventListener("click", (e) => {
-        if (touchHandled) {
-          touchHandled = false;
+      function playCrashSound() {
+        playTone(185, 48, 0.38, "sawtooth", 0.16);
+      }
+
+      // Viewport & resize
+      let viewW = window.innerWidth || 1280;
+      let viewH = window.innerHeight || 720;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      function resizeCanvas() {
+        viewW = Math.max(320, window.innerWidth || 1280);
+        viewH = Math.max(320, window.innerHeight || 720);
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(viewW * dpr);
+        canvas.height = Math.floor(viewH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        if (player) {
+          player.x = Math.min(Math.max(145, viewW * 0.25), 300);
+          player.y = Math.min(Math.max(115, player.y), viewH - 120);
+        }
+      }
+
+      // Game state
+      let mode = "start";
+      let sunsetTheme = false;
+      let score = 0;
+      let iphonesCollected = 0;
+      let combo = 0;
+      let comboTimer = 0;
+      let boostEnergy = 0;
+      let boostActiveTimer = 0;
+      let worldTime = 0;
+      let propAngle = 0.62;
+      let screenShake = 0;
+      let toastTimer = 4.5;
+
+      let spawnObstacleTimer = 1.45;
+      let spawnIphoneTimer = 0.85;
+
+      const player = {
+        x: 205,
+        y: 300,
+        vy: 0,
+        tilt: 0,
+        invulnTimer: 0
+      };
+
+      let obstacles = [];
+      let iphones = [];
+      let particles = [];
+      let popups = [];
+      let clouds = [];
+
+      function initClouds() {
+        clouds = [];
+        const count = Math.max(5, Math.floor(viewW / 240));
+        for (let i = 0; i < count; i++) {
+          clouds.push({
+            x: (viewW / count) * i + Math.random() * 120,
+            y: 65 + Math.random() * (viewH * 0.4),
+            scale: 0.72 + Math.random() * 0.7,
+            speed: 20 + Math.random() * 24,
+            alpha: 0.55 + Math.random() * 0.35
+          });
+        }
+      }
+
+      function resetGame() {
+        score = 0;
+        iphonesCollected = 0;
+        combo = 0;
+        comboTimer = 0;
+        boostEnergy = 0;
+        boostActiveTimer = 0;
+        worldTime = 0;
+        screenShake = 0;
+        spawnObstacleTimer = 1.25;
+        spawnIphoneTimer = 0.55;
+
+        player.x = Math.min(Math.max(145, viewW * 0.25), 300);
+        player.y = viewH * 0.46;
+        player.vy = 0;
+        player.tilt = 0;
+        player.invulnTimer = 0.6;
+
+        obstacles = [];
+        iphones = [];
+        particles = [];
+        popups = [];
+        initClouds();
+        updateHud();
+      }
+
+      function updateHud() {
+        const displayScore = Math.floor(score);
+        scoreEl.textContent = displayScore;
+        iphonesEl.textContent = iphonesCollected;
+        if (displayScore > bestScore) {
+          bestScore = displayScore;
+          saveBestScore(bestScore);
+        }
+        bestEl.textContent = bestScore;
+
+        const pct = Math.floor(boostEnergy);
+        boostFillEl.style.width = `${boostActiveTimer > 0 ? 100 : pct}%`;
+        boostStatusEl.textContent = boostActiveTimer > 0 ? "АКТИВЕН!" : `${pct}%`;
+      }
+
+      function setToast(msg, duration) {
+        toastEl.textContent = msg;
+        toastTimer = duration || 2.8;
+        toastEl.style.opacity = "0.95";
+      }
+
+      function showOverlay(overlayToShow) {
+        startOverlay.classList.add("hidden");
+        pauseOverlay.classList.add("hidden");
+        gameoverOverlay.classList.add("hidden");
+        if (overlayToShow) {
+          overlayToShow.classList.remove("hidden");
+        }
+      }
+
+      function startGame() {
+        ensureAudio();
+        resetGame();
+        mode = "playing";
+        showOverlay(null);
+        setToast("Лови айфоны и спокойно облетай препятствия — места хватает!", 3.2);
+      }
+
+      function togglePause() {
+        if (mode === "playing") {
+          mode = "paused";
+          showOverlay(pauseOverlay);
+        } else if (mode === "paused") {
+          mode = "playing";
+          showOverlay(null);
+          lastTimestamp = performance.now();
+        }
+      }
+
+      function triggerGameOver(reason) {
+        if (mode === "gameover") return;
+        mode = "gameover";
+        playCrashSound();
+        screenShake = 11;
+        spawnBurst(player.x, player.y, "#ff2e93", 20);
+        spawnBurst(player.x, player.y, "#2563eb", 16);
+
+        const finalPts = Math.floor(score);
+        if (finalPts > bestScore) {
+          bestScore = finalPts;
+          saveBestScore(bestScore);
+        }
+        finalScoreEl.textContent = finalPts;
+        finalIphonesEl.textContent = iphonesCollected;
+        finalBestEl.textContent = bestScore;
+        bestEl.textContent = bestScore;
+        gameoverReasonEl.textContent = reason || "Бочка задела препятствие.";
+        showOverlay(gameoverOverlay);
+      }
+
+      function activateBoost() {
+        if (mode !== "playing") return;
+        if (boostActiveTimer > 0) return;
+        if (boostEnergy >= 100) {
+          boostEnergy = 0;
+          boostActiveTimer = 1.65;
+          player.invulnTimer = Math.max(player.invulnTimer, 1.8);
+          playBoostSound();
+          setToast("ТУРБО-БОЧКА! Неуязвимость и магнит к айфонам!", 2.2);
+          spawnBurst(player.x - 55, player.y + 5, "#ff6ec7", 20);
+        }
+      }
+
+      // Input handling
+      let thrustHeld = false;
+      let lastTapTime = 0;
+
+      function setThrust(active) {
+        thrustHeld = active;
+        if (active && mode === "playing") {
+          ensureAudio();
+        }
+      }
+
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "ArrowUp" || e.code === "KeyW" || e.code === "Space") {
+          e.preventDefault();
+          if (mode === "start") {
+            startGame();
+            setThrust(true);
+            return;
+          }
+          setThrust(true);
+        } else if (e.code === "ShiftLeft" || e.code === "ShiftRight" || e.code === "KeyE") {
+          e.preventDefault();
+          activateBoost();
+        } else if (e.code === "KeyP" || e.code === "Escape") {
+          if (mode === "playing" || mode === "paused") {
+            e.preventDefault();
+            togglePause();
+          }
+        } else if (e.code === "Enter" && mode === "gameover") {
+          e.preventDefault();
+          startGame();
+        }
+      });
+
+      window.addEventListener("keyup", (e) => {
+        if (e.code === "ArrowUp" || e.code === "KeyW" || e.code === "Space") {
+          setThrust(false);
+        }
+      });
+
+      canvas.addEventListener("pointerdown", (e) => {
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+        if (mode !== "playing") return;
+
+        const now = performance.now();
+        if (now - lastTapTime < 280 && boostEnergy >= 100) {
+          activateBoost();
+        }
+        lastTapTime = now;
+        setThrust(true);
+      });
+
+      window.addEventListener("pointerup", () => {
+        setThrust(false);
+      });
+
+      window.addEventListener("pointercancel", () => {
+        setThrust(false);
+      });
+
+      startBtn.addEventListener("click", startGame);
+      restartBtn.addEventListener("click", startGame);
+      resumeBtn.addEventListener("click", togglePause);
+      pauseBtn.addEventListener("click", togglePause);
+
+      soundBtn.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        soundBtn.textContent = soundEnabled ? "🔊" : "🔇";
+        if (soundEnabled) ensureAudio();
+      });
+
+      themeBtn.addEventListener("click", () => {
+        sunsetTheme = !sunsetTheme;
+        themeBtn.textContent = sunsetTheme ? "🌅" : "☀";
+      });
+
+      function getDifficultyFactor() {
+        return Math.min(1.55, 1 + score / 4200);
+      }
+
+      function isClearOfRecentObstacles(candidateY, minGapY) {
+        for (const obs of obstacles) {
+          if (obs.x > viewW - 260) {
+            if (Math.abs(obs.y - candidateY) < minGapY) {
+              return false;
+            }
+          }
+        }
+        return true;
+      }
+
+      function spawnObstacle() {
+        const diff = getDifficultyFactor();
+        const baseSpeed = (205 + Math.random() * 35) * diff;
+        const safeTop = 98;
+        const safeBottom = viewH - 88;
+        const usableH = Math.max(200, safeBottom - safeTop);
+
+        const roll = Math.random();
+
+        if (roll < 0.26) {
+          const x = viewW + 90;
+          let y = safeTop + 20 + Math.random() * Math.min(110, usableH * 0.22);
+          if (!isClearOfRecentObstacles(y, 130)) {
+            y = Math.min(safeBottom - 120, y + 135);
+          }
+          obstacles.push({
+            type: "storm_cloud",
+            x,
+            y,
+            vx: -baseSpeed * 0.85,
+            w: 104,
+            h: 44,
+            phase: Math.random() * Math.PI * 2,
+            boltTimer: 1.1,
+            boltDuration: 0.36,
+            boltState: "charging",
+            boltLength: Math.min(145, viewH - y - 95),
+            zappedSoundPlayed: false
+          });
+        } else if (roll < 0.52) {
+          const dir = Math.random() < 0.5 ? -1 : 1;
+          const x = viewW + 85;
+          let y = safeTop + 65 + Math.random() * Math.max(80, usableH - 130);
+          if (!isClearOfRecentObstacles(y, 110)) {
+            y = safeTop + ((y - safeTop + 120) % Math.max(90, usableH - 110)) + 50;
+          }
+          obstacles.push({
+            type: "wind_ring",
+            x,
+            y,
+            vx: -baseSpeed * 0.9,
+            dir,
+            rx: 32,
+            ry: 56,
+            phase: Math.random() * Math.PI * 2,
+            soundCooldown: 0
+          });
+        } else if (roll < 0.77) {
+          const x = viewW + 85;
+          let y = safeTop + 55 + Math.random() * Math.max(90, usableH - 125);
+          if (!isClearOfRecentObstacles(y, 130)) {
+            y = safeTop + ((y - safeTop + 130) % Math.max(90, usableH - 125)) + 50;
+          }
+          const colorPalette = ["#ec4899", "#2563eb", "#f59e0b", "#8b5cf6"];
+          obstacles.push({
+            type: "balloon_mine",
+            x,
+            y,
+            baseY: y,
+            vx: -baseSpeed * 0.95,
+            r: 20,
+            amp: 16 + Math.random() * 14,
+            freq: 1.6 + Math.random() * 0.8,
+            phase: Math.random() * Math.PI * 2,
+            balloonColor: colorPalette[Math.floor(Math.random() * colorPalette.length)]
+          });
+        } else {
+          const x = viewW + 85;
+          let y = safeTop + 60 + Math.random() * Math.max(90, usableH - 120);
+          if (!isClearOfRecentObstacles(y, 130)) {
+            y = safeTop + ((y - safeTop + 130) % Math.max(90, usableH - 120)) + 50;
+          }
+          obstacles.push({
+            type: "drone",
+            x,
+            y,
+            baseY: y,
+            vx: -baseSpeed * 1.02,
+            r: 20,
+            amp: 22 + Math.random() * 18,
+            freq: 1.9 + Math.random() * 0.8,
+            phase: Math.random() * Math.PI * 2,
+            rotorAngle: 0
+          });
+        }
+      }
+
+      function spawnIphoneCluster() {
+        const safeTop = 98;
+        const safeBottom = viewH - 86;
+        const usableH = Math.max(150, safeBottom - safeTop);
+        const startY = safeTop + 25 + Math.random() * Math.max(60, usableH - 50);
+        const arcCount = Math.random() < 0.45 ? 3 : 1;
+        const models = [
+          { name: "16 Pro", color: "#1d1d1f", accent: "#c792ea" },
+          { name: "16", color: "#2563eb", accent: "#93c5fd" },
+          { name: "Pink", color: "#db2777", accent: "#fbcfe8" }
+        ];
+        const model = models[Math.floor(Math.random() * models.length)];
+
+        for (let i = 0; i < arcCount; i++) {
+          const offsetAngle = (i - (arcCount - 1) / 2) * 0.5;
+          iphones.push({
+            x: viewW + 60 + i * 52,
+            y: Math.min(safeBottom - 16, Math.max(safeTop + 16, startY + Math.sin(offsetAngle) * 28)),
+            baseY: startY,
+            vx: -(205 + Math.random() * 25) * getDifficultyFactor(),
+            bobPhase: Math.random() * Math.PI * 2 + i * 0.7,
+            rot: (Math.random() - 0.5) * 0.28,
+            w: 22,
+            h: 40,
+            model
+          });
+        }
+      }
+
+      function spawnBurst(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 50 + Math.random() * 185;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 0.45 + Math.random() * 0.3,
+            maxLife: 0.75,
+            size: 3 + Math.random() * 4,
+            color
+          });
+        }
+      }
+
+      function addPopup(x, y, text, color) {
+        popups.push({
+          x,
+          y,
+          vy: -44,
+          text,
+          color: color || "#ffffff",
+          life: 0.85
+        });
+      }
+
+      function circleIntersectsRect(cx, cy, cr, rx, ry, rw, rh) {
+        const closestX = Math.max(rx, Math.min(cx, rx + rw));
+        const closestY = Math.max(ry, Math.min(cy, ry + rh));
+        const dx = cx - closestX;
+        const dy = cy - closestY;
+        return dx * dx + dy * dy < cr * cr;
+      }
+
+      function checkObstacleCollision(obs) {
+        const px = player.x;
+        const py = player.y;
+        const hitR = 25;
+
+        if (obs.type === "storm_cloud") {
+          const cloudHit = circleIntersectsRect(
+            px,
+            py,
+            hitR,
+            obs.x - obs.w * 0.4,
+            obs.y - obs.h * 0.36,
+            obs.w * 0.8,
+            obs.h * 0.72
+          );
+          if (cloudHit) {
+            return "Столкновение с грозовой тучей!";
+          }
+          if (obs.boltState === "striking") {
+            const boltTop = obs.y + obs.h * 0.35;
+            const boltH = obs.boltLength;
+            const boltW = 16;
+            const boltHit = circleIntersectsRect(px, py, hitR - 6, obs.x - boltW * 0.5, boltTop, boltW, boltH);
+            if (boltHit) {
+              return "Бочколёт зацепило разрядом молнии!";
+            }
+          }
+          return null;
+        }
+
+        if (obs.type === "wind_ring") {
+          const dx = (px - obs.x) / (obs.rx + 14);
+          const dy = (py - obs.y) / (obs.ry + 14);
+          if (dx * dx + dy * dy <= 1) {
+            const force = obs.dir * 540;
+            player.vy += force * lastDt;
+            if (obs.soundCooldown <= 0) {
+              obs.soundCooldown = 0.32;
+              playWindSound();
+              addPopup(obs.x, obs.y - 24, obs.dir < 0 ? "↑ ПОТОК" : "↓ ПОТОК", "#7dd3fc");
+            }
+          }
+          return null;
+        }
+
+        if (obs.type === "balloon_mine") {
+          const dx = px - obs.x;
+          const dy = py - obs.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < hitR + obs.r - 5) {
+            return "Подрыв на небесной мине с шаром!";
+          }
+          return null;
+        }
+
+        if (obs.type === "drone") {
+          const dx = px - obs.x;
+          const dy = py - obs.y;
+          if (Math.hypot(dx, dy) < hitR + obs.r - 5) {
+            return "Перехват дроном в воздухе!";
+          }
+          return null;
+        }
+
+        return null;
+      }
+
+      let lastDt = 0.016;
+
+      function update(dt) {
+        lastDt = dt;
+        worldTime += dt;
+
+        if (toastTimer > 0) {
+          toastTimer -= dt;
+          if (toastTimer <= 0) {
+            toastEl.style.opacity = "0";
+          }
+        }
+
+        if (screenShake > 0) {
+          screenShake = Math.max(0, screenShake - dt * 36);
+        }
+
+        const propSpeed = mode === "playing" ? (boostActiveTimer > 0 ? 34 : 21) : 11;
+        propAngle += propSpeed * dt;
+
+        for (const c of clouds) {
+          const speedMult = mode === "playing" ? (boostActiveTimer > 0 ? 2.2 : 1.0) : 0.35;
+          c.x -= c.speed * speedMult * dt;
+          if (c.x < -160) {
+            c.x = viewW + 140;
+            c.y = 65 + Math.random() * (viewH * 0.4);
+          }
+        }
+
+        if (mode !== "playing") {
+          player.y = viewH * 0.46 + Math.sin(worldTime * 2.2) * 8;
+          player.tilt = Math.sin(worldTime * 2.2) * 0.04;
           return;
         }
-        handleWhack(hole, e);
-      });
-    });
 
-    function endGame() {
-      gameActive = false;
-      clearTimeout(spawnTimer);
-      clearInterval(countdownTimer);
-      holes.forEach(hideHole);
+        if (boostActiveTimer > 0) {
+          boostActiveTimer = Math.max(0, boostActiveTimer - dt);
+        }
 
-      if (score > bestScore) {
-        bestScore = score;
-        bestScoreEl.textContent = bestScore;
-        try {
-          localStorage.setItem("mogat_erika_best", String(bestScore));
-        } catch (e) {}
+        if (player.invulnTimer > 0) {
+          player.invulnTimer = Math.max(0, player.invulnTimer - dt);
+        }
+
+        if (comboTimer > 0) {
+          comboTimer -= dt;
+          if (comboTimer <= 0) {
+            combo = 0;
+          }
+        }
+
+        const gravity = 690;
+        const thrustAccel = 1480;
+        if (thrustHeld) {
+          player.vy -= thrustAccel * dt;
+        } else {
+          player.vy += gravity * dt;
+        }
+
+        player.vy = Math.max(-360, Math.min(380, player.vy));
+        player.y += player.vy * dt;
+
+        const targetTilt = Math.max(-0.26, Math.min(0.28, player.vy / 1150));
+        player.tilt += (targetTilt - player.tilt) * Math.min(1, dt * 11);
+
+        const ceilingY = 92;
+        const floorY = viewH - 64;
+
+        if (player.y < ceilingY) {
+          player.y = ceilingY;
+          if (player.vy < 0) player.vy = 0;
+        }
+
+        if (player.y >= floorY) {
+          player.y = floorY;
+          triggerGameOver("Бочколёт коснулся земли!");
+          return;
+        }
+
+        const speedMult = boostActiveTimer > 0 ? 2.0 : 1.0;
+        score += dt * 24 * speedMult;
+
+        spawnObstacleTimer -= dt * speedMult;
+        if (spawnObstacleTimer <= 0) {
+          spawnObstacle();
+          const minInterval = Math.max(1.25, 1.85 - (getDifficultyFactor() - 1) * 0.5);
+          spawnObstacleTimer = minInterval + Math.random() * 0.55;
+        }
+
+        spawnIphoneTimer -= dt * speedMult;
+        if (spawnIphoneTimer <= 0) {
+          spawnIphoneCluster();
+          spawnIphoneTimer = 0.9 + Math.random() * 0.6;
+        }
+
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+          const obs = obstacles[i];
+          obs.x += obs.vx * speedMult * dt;
+
+          if (obs.type === "storm_cloud") {
+            obs.phase += dt * 2.6;
+            obs.y += Math.sin(obs.phase) * 10 * dt;
+
+            if (obs.boltState === "charging") {
+              obs.boltTimer -= dt;
+              if (obs.boltTimer <= 0) {
+                obs.boltState = "striking";
+                obs.boltTimer = obs.boltDuration;
+                if (!obs.zappedSoundPlayed && obs.x < viewW + 40 && obs.x > -40) {
+                  obs.zappedSoundPlayed = true;
+                  playZapSound();
+                }
+              }
+            } else if (obs.boltState === "striking") {
+              obs.boltTimer -= dt;
+              if (obs.boltTimer <= 0) {
+                obs.boltState = "done";
+              }
+            }
+          } else if (obs.type === "wind_ring") {
+            obs.phase += dt * 4.5;
+            if (obs.soundCooldown > 0) {
+              obs.soundCooldown -= dt;
+            }
+          } else if (obs.type === "balloon_mine") {
+            obs.phase += obs.freq * dt;
+            obs.y = obs.baseY + Math.sin(obs.phase) * obs.amp;
+          } else if (obs.type === "drone") {
+            obs.phase += obs.freq * dt;
+            obs.y = obs.baseY + Math.sin(obs.phase) * obs.amp;
+            obs.rotorAngle += 32 * dt;
+          }
+
+          if (player.invulnTimer <= 0 && boostActiveTimer <= 0) {
+            const hitReason = checkObstacleCollision(obs);
+            if (hitReason) {
+              triggerGameOver(hitReason);
+              return;
+            }
+          }
+
+          if (obs.x < -180) {
+            obstacles.splice(i, 1);
+          }
+        }
+
+        const magnetRadius = boostActiveTimer > 0 ? 230 : 58;
+        for (let i = iphones.length - 1; i >= 0; i--) {
+          const ph = iphones[i];
+          ph.x += ph.vx * speedMult * dt;
+          ph.bobPhase += dt * 4.0;
+          const drawY = ph.y + Math.sin(ph.bobPhase) * 7;
+
+          const dx = player.x - ph.x;
+          const dy = player.y - drawY;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist < magnetRadius && dist > 1) {
+            const pullSpeed = boostActiveTimer > 0 ? 500 : 185;
+            ph.x += (dx / dist) * pullSpeed * dt;
+            ph.y += (dy / dist) * pullSpeed * dt;
+          }
+
+          if (dist < 48) {
+            iphonesCollected += 1;
+            combo += 1;
+            comboTimer = 2.6;
+            const pts = 50 * Math.min(combo, 5);
+            score += pts;
+            boostEnergy = Math.min(100, boostEnergy + 20);
+            playPickupSound(combo);
+            spawnBurst(ph.x, drawY, ph.model.accent, 12);
+            addPopup(ph.x, drawY - 12, `+${pts}${combo > 1 ? " x" + Math.min(combo, 5) : ""}`, "#ffd166");
+            iphones.splice(i, 1);
+            continue;
+          }
+
+          if (ph.x < -90) {
+            iphones.splice(i, 1);
+          }
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 240 * dt;
+          p.life -= dt;
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+          }
+        }
+
+        for (let i = popups.length - 1; i >= 0; i--) {
+          const pop = popups[i];
+          pop.y += pop.vy * dt;
+          pop.life -= dt;
+          if (pop.life <= 0) {
+            popups.splice(i, 1);
+          }
+        }
+
+        updateHud();
       }
 
-      modalTitle.textContent = `Время вышло! Счёт: ${score}`;
-      modalDesc.textContent =
-        score >= 300
-          ? "Легендарный могатель! Небесные батоны в восторге."
-          : "Отличная разминка! Попробуй побить свой рекорд или скинь игру другу.";
-      startBtn.textContent = "Сыграть ещё раз";
-      startOverlay.classList.remove("hidden");
-    }
-
-    function startGame(e) {
-      if (e) e.preventDefault();
-      clearTimeout(spawnTimer);
-      clearInterval(countdownTimer);
-      holes.forEach(hideHole);
-
-      score = 0;
-      timeLeft = 30;
-      combo = 1;
-      lastHitTime = 0;
-      gameActive = true;
-
-      scoreEl.textContent = "0";
-      timeLeftEl.textContent = "30";
-      updateComboBadge();
-      startOverlay.classList.add("hidden");
-
-      popRandomHole();
-      countdownTimer = setInterval(() => {
-        timeLeft -= 1;
-        timeLeftEl.textContent = timeLeft;
-        if (timeLeft <= 0) {
-          endGame();
+      // Drawing routines
+      function drawBackground() {
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, viewH);
+        if (sunsetTheme) {
+          skyGrad.addColorStop(0, "#1e1b4b");
+          skyGrad.addColorStop(0.45, "#be185d");
+          skyGrad.addColorStop(0.82, "#fb923c");
+          skyGrad.addColorStop(1, "#fde047");
+        } else {
+          skyGrad.addColorStop(0, "#1468e8");
+          skyGrad.addColorStop(0.55, "#4eb2ff");
+          skyGrad.addColorStop(1, "#bce6ff");
         }
-      }, 1000);
-    }
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, viewW, viewH);
 
-    startBtn.addEventListener("click", startGame);
+        ctx.save();
+        const sunX = viewW * 0.82;
+        const sunY = viewH * 0.19;
+        ctx.fillStyle = sunsetTheme ? "rgba(254, 240, 138, 0.85)" : "rgba(255, 252, 220, 0.72)";
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 42, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        for (const c of clouds) {
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.scale(c.scale, c.scale);
+          ctx.fillStyle = sunsetTheme
+            ? `rgba(255, 214, 224, ${c.alpha * 0.65})`
+            : `rgba(255, 255, 255, ${c.alpha})`;
+          ctx.beginPath();
+          ctx.arc(0, 0, 26, 0, Math.PI * 2);
+          ctx.arc(24, -6, 32, 0, Math.PI * 2);
+          ctx.arc(54, 0, 24, 0, Math.PI * 2);
+          ctx.arc(26, 10, 28, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        const groundH = 44;
+        const groundY = viewH - groundH;
+        const groundGrad = ctx.createLinearGradient(0, groundY, 0, viewH);
+        groundGrad.addColorStop(0, sunsetTheme ? "#2c5e2e" : "#38a148");
+        groundGrad.addColorStop(1, sunsetTheme ? "#173318" : "#1f6b2b");
+        ctx.fillStyle = groundGrad;
+        ctx.fillRect(0, groundY, viewW, groundH);
+
+        const scrollOffset = (worldTime * (mode === "playing" ? 220 : 45)) % 48;
+        ctx.fillStyle = sunsetTheme ? "#438746" : "#56c465";
+        for (let gx = -scrollOffset; gx < viewW + 48; gx += 48) {
+          ctx.beginPath();
+          ctx.moveTo(gx, groundY);
+          ctx.lineTo(gx + 8, groundY - 6);
+          ctx.lineTo(gx + 16, groundY);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+
+      function drawIphone(ph) {
+        const drawY = ph.y + Math.sin(ph.bobPhase) * 7;
+        ctx.save();
+        ctx.translate(ph.x, drawY);
+        ctx.rotate(ph.rot + Math.sin(ph.bobPhase * 0.8) * 0.08);
+
+        ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
+        ctx.beginPath();
+        ctx.arc(0, 0, 27, 0, Math.PI * 2);
+        ctx.fill();
+
+        const w = ph.w;
+        const h = ph.h;
+        const r = 5;
+        ctx.fillStyle = ph.model.color;
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 1.6;
+        roundRectPath(ctx, -w / 2, -h / 2, w, h, r);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#0f172a";
+        roundRectPath(ctx, -w / 2 + 2.5, -h / 2 + 2.5, w - 5, h - 5, 3.5);
+        ctx.fill();
+
+        const scrGrad = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
+        scrGrad.addColorStop(0, "#38bdf8");
+        scrGrad.addColorStop(0.5, ph.model.accent);
+        scrGrad.addColorStop(1, "#f472b6");
+        ctx.fillStyle = scrGrad;
+        roundRectPath(ctx, -w / 2 + 3.5, -h / 2 + 3.5, w - 7, h - 7, 3);
+        ctx.fill();
+
+        ctx.fillStyle = "#090d16";
+        roundRectPath(ctx, -4.5, -h / 2 + 5.5, 9, 3, 1.5);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(255,255,255,0.45)";
+        ctx.beginPath();
+        ctx.arc(-w / 2 + 7, -h / 2 + 9, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawObstacle(obs) {
+        ctx.save();
+
+        if (obs.type === "storm_cloud") {
+          if (obs.boltState === "charging") {
+            ctx.save();
+            ctx.strokeStyle = "rgba(250, 204, 21, 0.72)";
+            ctx.setLineDash([6, 6]);
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(obs.x, obs.y + obs.h * 0.35);
+            ctx.lineTo(obs.x, obs.y + obs.h * 0.35 + obs.boltLength);
+            ctx.stroke();
+            ctx.restore();
+          } else if (obs.boltState === "striking") {
+            const topY = obs.y + obs.h * 0.35;
+            const botY = topY + obs.boltLength;
+            ctx.save();
+            ctx.strokeStyle = "#fef08a";
+            ctx.shadowColor = "#facc15";
+            ctx.shadowBlur = 14;
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(obs.x, topY);
+            const segs = 4;
+            for (let s = 1; s < segs; s++) {
+              const sy = topY + ((botY - topY) * s) / segs;
+              const jx = obs.x + (s % 2 === 0 ? -9 : 9);
+              ctx.lineTo(jx, sy);
+            }
+            ctx.lineTo(obs.x, botY);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          ctx.translate(obs.x, obs.y);
+          ctx.fillStyle = "#334155";
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(-24, 4, 19, 0, Math.PI * 2);
+          ctx.arc(-3, -7, 24, 0, Math.PI * 2);
+          ctx.arc(22, 2, 20, 0, Math.PI * 2);
+          ctx.arc(0, 9, 22, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#facc15";
+          ctx.beginPath();
+          ctx.arc(-9, 3, 3, 0, Math.PI * 2);
+          ctx.arc(9, 3, 3, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (obs.type === "wind_ring") {
+          ctx.translate(obs.x, obs.y);
+          const strokeCol = obs.dir < 0 ? "#38bdf8" : "#f472b6";
+          ctx.strokeStyle = strokeCol;
+          ctx.lineWidth = 3.5;
+          ctx.setLineDash([11, 8]);
+          ctx.lineDashOffset = -obs.phase * 14;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, obs.rx, obs.ry, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 17px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(obs.dir < 0 ? "↑" : "↓", 0, 0);
+        } else if (obs.type === "balloon_mine") {
+          ctx.strokeStyle = "#e2e8f0";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(obs.x, obs.y + obs.r);
+          ctx.lineTo(obs.x, obs.y + obs.r + 34);
+          ctx.stroke();
+
+          const by = obs.y + obs.r + 44;
+          ctx.fillStyle = obs.balloonColor;
+          ctx.beginPath();
+          ctx.ellipse(obs.x, by, 11, 14, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.translate(obs.x, obs.y);
+          ctx.strokeStyle = "#94a3b8";
+          ctx.lineWidth = 2.5;
+          for (let a = 0; a < 8; a++) {
+            const ang = (a * Math.PI) / 4 + worldTime * 1.4;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(ang) * (obs.r - 3), Math.sin(ang) * (obs.r - 3));
+            ctx.lineTo(Math.cos(ang) * (obs.r + 6), Math.sin(ang) * (obs.r + 6));
+            ctx.stroke();
+          }
+
+          const mineGrad = ctx.createRadialGradient(-5, -5, 2, 0, 0, obs.r);
+          mineGrad.addColorStop(0, "#475569");
+          mineGrad.addColorStop(1, "#0f172a");
+          ctx.fillStyle = mineGrad;
+          ctx.beginPath();
+          ctx.arc(0, 0, obs.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#ff2e93";
+          ctx.beginPath();
+          ctx.arc(0, 0, 6, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (obs.type === "drone") {
+          ctx.translate(obs.x, obs.y);
+
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 2.8;
+          const bladeSpan = Math.cos(obs.rotorAngle) * 19;
+          ctx.beginPath();
+          ctx.moveTo(-bladeSpan, -20);
+          ctx.lineTo(bladeSpan, -20);
+          ctx.moveTo(0, -20);
+          ctx.lineTo(0, -12);
+          ctx.stroke();
+
+          ctx.fillStyle = "#1e293b";
+          ctx.strokeStyle = "#ff2e93";
+          ctx.lineWidth = 2.2;
+          roundRectPath(ctx, -19, -12, 38, 24, 10);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#ff2e93";
+          ctx.beginPath();
+          ctx.arc(-7, 0, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(-8.5, -1.5, 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      // 1-to-1 vector model matching photo 31370_2.jpg (3/4 front-right perspective)
+      function drawBochkoletAndPilot() {
+        ctx.save();
+        ctx.translate(player.x, player.y);
+        ctx.rotate(player.tilt);
+
+        const s = 1.08;
+        ctx.scale(s, s);
+
+        if (player.invulnTimer > 0 && Math.floor(worldTime * 18) % 2 === 0 && boostActiveTimer <= 0) {
+          ctx.globalAlpha = 0.55;
+        }
+
+        // Boost / thrust exhaust flame behind rear left tail
+        if (boostActiveTimer > 0 || thrustHeld) {
+          const flameLen = boostActiveTimer > 0 ? 54 + Math.random() * 14 : 22 + Math.random() * 8;
+          const flameGrad = ctx.createLinearGradient(-74, -4, -74 - flameLen, -6);
+          flameGrad.addColorStop(0, "#ffffff");
+          flameGrad.addColorStop(0.35, boostActiveTimer > 0 ? "#ff2e93" : "#fbbf24");
+          flameGrad.addColorStop(1, "rgba(22, 119, 255, 0)");
+          ctx.fillStyle = flameGrad;
+          ctx.beginPath();
+          ctx.moveTo(-72, -13);
+          ctx.lineTo(-74 - flameLen, -3);
+          ctx.lineTo(-72, 6);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // 1. UNDERCARRIAGE SKIDS & LEGS (black metal tubes like on photo 31370_2.jpg)
+        ctx.strokeStyle = "#181c24";
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        // Far-side skid runner (slightly higher & shorter in perspective)
+        ctx.beginPath();
+        ctx.moveTo(-74, 21);
+        ctx.lineTo(32, 33);
+        // Far diagonal legs
+        ctx.moveTo(-48, 12);
+        ctx.lineTo(-56, 23);
+        ctx.moveTo(-40, 13);
+        ctx.lineTo(-32, 25);
+        ctx.moveTo(14, 19);
+        ctx.lineTo(8, 30);
+        ctx.moveTo(22, 20);
+        ctx.lineTo(28, 32);
+        ctx.stroke();
+
+        // Near-side skid runner (lower foreground runner)
+        ctx.beginPath();
+        ctx.moveTo(-64, 29);
+        ctx.lineTo(44, 41);
+        // Near diagonal legs
+        ctx.moveTo(-44, 15);
+        ctx.lineTo(-52, 30);
+        ctx.moveTo(-34, 16);
+        ctx.lineTo(-26, 33);
+        ctx.moveTo(18, 22);
+        ctx.lineTo(12, 37);
+        ctx.moveTo(26, 23);
+        ctx.lineTo(35, 40);
+        ctx.stroke();
+
+        // 2. FAR-SIDE PINK LOWER WING TIP (peeking in front-left perspective)
+        ctx.save();
+        ctx.fillStyle = "#e11d74";
+        ctx.strokeStyle = "#9d174d";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(32, 23);
+        ctx.lineTo(66, 25);
+        ctx.lineTo(62, 29);
+        ctx.lineTo(28, 27);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // 3. PILOT SEATED IN REAR COCKPIT (exact pose, face, beard, t-shirt, watch)
+        ctx.save();
+        ctx.translate(-35, -18);
+
+        // Black t-shirt torso & broad shoulders
+        ctx.fillStyle = "#15171c";
+        ctx.beginPath();
+        ctx.moveTo(-30, 12);
+        ctx.quadraticCurveTo(-28, -4, -14, -6);
+        ctx.lineTo(14, -5);
+        ctx.quadraticCurveTo(28, -3, 30, 12);
+        ctx.closePath();
+        ctx.fill();
+
+        // Small Re mobile chest logo on black shirt (Re circle left, mobile right)
+        ctx.fillStyle = "#ec4899";
+        ctx.beginPath();
+        ctx.arc(-11.5, 4.3, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 2.8px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Re", -11.5, 5.2);
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 4.2px sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText("mobile", -8.3, 5.5);
+
+        // Neck
+        ctx.fillStyle = "#d99b72";
+        ctx.fillRect(-5, -11, 10, 8);
+
+        // Head shape
+        ctx.fillStyle = "#eab38f";
+        ctx.beginPath();
+        ctx.ellipse(0, -21, 11.5, 13.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Ears
+        ctx.fillStyle = "#dfa37c";
+        ctx.beginPath();
+        ctx.ellipse(-11.5, -20, 2.3, 3.8, -0.1, 0, Math.PI * 2);
+        ctx.ellipse(11.5, -20, 2.3, 3.8, 0.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Short cropped dark hair + neat hairline
+        ctx.fillStyle = "#261811";
+        ctx.beginPath();
+        ctx.arc(0, -23.5, 11.6, Math.PI * 1.03, Math.PI * 1.97);
+        ctx.lineTo(9.5, -26.5);
+        ctx.quadraticCurveTo(0, -29.5, -9.5, -26.5);
+        ctx.closePath();
+        ctx.fill();
+
+        // Eyebrows
+        ctx.strokeStyle = "#261811";
+        ctx.lineWidth = 1.9;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-6.8, -24.5);
+        ctx.quadraticCurveTo(-4, -26, -1.8, -24.5);
+        ctx.moveTo(1.8, -24.5);
+        ctx.quadraticCurveTo(4, -26, 6.8, -24.5);
+        ctx.stroke();
+
+        // Eyes (white sclera + dark pupils)
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.ellipse(-4.2, -21.8, 2.4, 1.7, 0, 0, Math.PI * 2);
+        ctx.ellipse(4.2, -21.8, 2.4, 1.7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#1c1917";
+        ctx.beginPath();
+        ctx.arc(-4.0, -21.8, 1.25, 0, Math.PI * 2);
+        ctx.arc(4.0, -21.8, 1.25, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Nose
+        ctx.strokeStyle = "#bd7f58";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(0, -22.5);
+        ctx.lineTo(-0.8, -18.2);
+        ctx.lineTo(1.4, -17.8);
+        ctx.stroke();
+
+        // Full groomed beard & mustache
+        ctx.fillStyle = "#332017";
+        ctx.beginPath();
+        ctx.moveTo(-11.2, -20);
+        ctx.quadraticCurveTo(-11.5, -7.5, 0, -7.2);
+        ctx.quadraticCurveTo(11.5, -7.5, 11.2, -20);
+        ctx.lineTo(8.8, -19.5);
+        ctx.quadraticCurveTo(7.5, -13.5, 0, -13.5);
+        ctx.quadraticCurveTo(-7.5, -13.5, -8.8, -19.5);
+        ctx.closePath();
+        ctx.fill();
+
+        // Mustache bridge
+        ctx.beginPath();
+        ctx.moveTo(-5.8, -15.4);
+        ctx.quadraticCurveTo(0, -17.4, 5.8, -15.4);
+        ctx.quadraticCurveTo(0, -14.2, -5.8, -15.4);
+        ctx.fill();
+
+        // Big friendly white smile
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(-4.8, -14.2);
+        ctx.lineTo(4.8, -14.2);
+        ctx.quadraticCurveTo(4.2, -10.4, 0, -10.4);
+        ctx.quadraticCurveTo(-4.2, -10.4, -4.8, -14.2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Far arm reaching forward under upper wing
+        ctx.fillStyle = "#dfa37c";
+        roundRectPath(ctx, 22, 2, 26, 7.5, 3.8);
+        ctx.fill();
+
+        ctx.restore();
+
+        // 4. MAIN BARREL FUSELAGE (3/4 cylinder perspective, angled slightly nose-down)
+        ctx.save();
+        ctx.rotate(0.08); // Slight natural forward tilt matching photo
+
+        // Barrel body path: rounded left rear cap, straight top & bottom, elliptical front right face
+        ctx.beginPath();
+        ctx.moveTo(-68, -18);
+        ctx.lineTo(52, -18);
+        ctx.ellipse(52, 2, 14, 20, 0, -Math.PI / 2, Math.PI / 2);
+        ctx.lineTo(-68, 22);
+        ctx.quadraticCurveTo(-76, 2, -68, -18);
+        ctx.closePath();
+
+        ctx.save();
+        ctx.clip();
+
+        // Base clean white barrel body
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(-78, -22, 148, 48);
+
+        // Pink lower band running full length along bottom of barrel
+        const pinkGrad = ctx.createLinearGradient(-75, 10, 65, 22);
+        pinkGrad.addColorStop(0, "#ec4899");
+        pinkGrad.addColorStop(1, "#db2777");
+        ctx.fillStyle = pinkGrad;
+        ctx.beginPath();
+        ctx.moveTo(-76, 11);
+        ctx.lineTo(68, 12);
+        ctx.lineTo(68, 24);
+        ctx.lineTo(-76, 24);
+        ctx.closePath();
+        ctx.fill();
+
+        // Blue upper-front diagonal sweep (matching the blue wrap on front half of barrel)
+        const blueWrapGrad = ctx.createLinearGradient(5, -20, 62, 18);
+        blueWrapGrad.addColorStop(0, "#1d4ed8");
+        blueWrapGrad.addColorStop(1, "#2563eb");
+        ctx.fillStyle = blueWrapGrad;
+        ctx.beginPath();
+        ctx.moveTo(-4, -20);
+        ctx.lineTo(68, -20);
+        ctx.lineTo(68, 18);
+        ctx.lineTo(28, 18);
+        ctx.quadraticCurveTo(14, -4, -4, -20);
+        ctx.closePath();
+        ctx.fill();
+
+        // Pink triangle/wedge splash on the lower-front side (right behind front face)
+        ctx.fillStyle = "#e11d74";
+        ctx.beginPath();
+        ctx.moveTo(22, 15);
+        ctx.lineTo(44, -2);
+        ctx.lineTo(48, 17);
+        ctx.closePath();
+        ctx.fill();
+
+        // Subtle cylindrical shading (top highlight & bottom shadow)
+        const cylShade = ctx.createLinearGradient(0, -18, 0, 22);
+        cylShade.addColorStop(0, "rgba(255, 255, 255, 0.25)");
+        cylShade.addColorStop(0.55, "rgba(255, 255, 255, 0)");
+        cylShade.addColorStop(1, "rgba(15, 23, 42, 0.22)");
+        ctx.fillStyle = cylShade;
+        ctx.fillRect(-78, -22, 148, 48);
+
+        // Barrel metal ribs / rolling hoops
+        ctx.strokeStyle = "rgba(15, 23, 42, 0.16)";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.ellipse(-32, 2, 7, 20, 0, Math.PI * 0.55, Math.PI * 1.45);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(12, 2, 8, 20, 0, Math.PI * 0.55, Math.PI * 1.45);
+        ctx.stroke();
+
+        // Branding on white side of barrel: pink circle "Re" -> "mobile" -> blue phone with pink checkmark
+        // Pink circle with "Re"
+        ctx.fillStyle = "#e11d74";
+        ctx.beginPath();
+        ctx.arc(-47, 1.5, 9.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "italic 900 9.8px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("Re", -47.3, 1.8);
+
+        // "mobile" text right after "Re"
+        ctx.fillStyle = "#111827";
+        ctx.font = "italic 800 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText("mobile", -35.5, 1.8);
+
+        // Blue smartphone outline with camera block & pink checkmark on the right
+        ctx.strokeStyle = "#1d4ed8";
+        ctx.lineWidth = 2.1;
+        roundRectPath(ctx, 8, -9.5, 14, 21, 3.2);
+        ctx.stroke();
+
+        // Camera dots inside phone top-left
+        ctx.fillStyle = "#1d4ed8";
+        ctx.beginPath();
+        ctx.arc(11.5, -6.2, 1.1, 0, Math.PI * 2);
+        ctx.arc(14.0, -6.2, 1.1, 0, Math.PI * 2);
+        ctx.arc(11.5, -3.8, 1.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Pink checkmark crossing phone right edge
+        ctx.strokeStyle = "#e11d74";
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(11.5, 1.5);
+        ctx.lineTo(15.5, 5.5);
+        ctx.lineTo(23.5, -2.5);
+        ctx.stroke();
+
+        ctx.restore(); // End barrel clip
+
+        // Front circular/elliptical blue end-cap of the barrel
+        ctx.fillStyle = "#1d4ed8";
+        ctx.beginPath();
+        ctx.ellipse(52, 2, 13.5, 19.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Inner recessed rim of barrel lid
+        ctx.strokeStyle = "#3b82f6";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.ellipse(52, 2, 11.2, 16.8, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Small pink bung plug at bottom of barrel front lid
+        ctx.fillStyle = "#db2777";
+        ctx.beginPath();
+        ctx.arc(49, 13.5, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Barrel outer crisp border
+        ctx.strokeStyle = "rgba(15, 23, 42, 0.35)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-68, -18);
+        ctx.lineTo(52, -18);
+        ctx.ellipse(52, 2, 14, 20, 0, -Math.PI / 2, Math.PI / 2);
+        ctx.lineTo(-68, 22);
+        ctx.quadraticCurveTo(-76, 2, -68, -18);
+        ctx.stroke();
+
+        ctx.restore(); // End barrel tilt
+
+        // 5. PILOT'S FOREGROUND ARM & SILVER WATCH RESTING ON BARREL RIM
+        ctx.save();
+        ctx.translate(-35, -18);
+        // Forearm resting horizontally along upper barrel rim
+        ctx.fillStyle = "#eab38f";
+        ctx.strokeStyle = "#c98b63";
+        ctx.lineWidth = 1.1;
+        roundRectPath(ctx, -12, 6, 37, 8.2, 4.1);
+        ctx.fill();
+        ctx.stroke();
+
+        // Silver wristwatch with white dial & hands
+        ctx.fillStyle = "#cbd5e1";
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = 1;
+        ctx.fillRect(12.5, 5.6, 5.2, 9);
+        ctx.strokeRect(12.5, 5.6, 5.2, 9);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(15.1, 10.1, 3.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = 0.9;
+        ctx.stroke();
+
+        // Tiny watch hands
+        ctx.beginPath();
+        ctx.moveTo(15.1, 10.1);
+        ctx.lineTo(15.1, 8.1);
+        ctx.moveTo(15.1, 10.1);
+        ctx.lineTo(16.6, 10.6);
+        ctx.stroke();
+        ctx.restore();
+
+        // 6. BIPLANE WINGS & STRUTS (exact 3/4 plank perspective from photo 31370_2.jpg)
+        // Rear inner strut under upper blue wing
+        ctx.strokeStyle = "#181c24";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(36, -18);
+        ctx.lineTo(36, -11);
+        ctx.stroke();
+
+        // Upper Blue Wing Plank (swept perspective plank across top-front)
+        ctx.fillStyle = "#2563eb";
+        ctx.strokeStyle = "#1e3a8a";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-22, -16);
+        ctx.lineTo(28, -22);
+        ctx.lineTo(72, -19);
+        ctx.lineTo(18, -12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Upper wing leading-edge thickness
+        ctx.fillStyle = "#1d4ed8";
+        ctx.beginPath();
+        ctx.moveTo(-22, -16);
+        ctx.lineTo(18, -12);
+        ctx.lineTo(72, -19);
+        ctx.lineTo(72, -16.5);
+        ctx.lineTo(18, -9.5);
+        ctx.lineTo(-22, -13.5);
+        ctx.closePath();
+        ctx.fill();
+
+        // Lower Pink Wing Plank (foreground plank angled downward-right)
+        ctx.fillStyle = "#ec4899";
+        ctx.strokeStyle = "#9d174d";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-26, 12);
+        ctx.lineTo(18, 22);
+        ctx.lineTo(66, 26);
+        ctx.lineTo(20, 15);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Lower wing thickness
+        ctx.fillStyle = "#db2777";
+        ctx.beginPath();
+        ctx.moveTo(-26, 12);
+        ctx.lineTo(18, 22);
+        ctx.lineTo(66, 26);
+        ctx.lineTo(66, 28.5);
+        ctx.lineTo(18, 24.5);
+        ctx.lineTo(-26, 14.5);
+        ctx.closePath();
+        ctx.fill();
+
+        // Main Foreground Vertical Strut connecting Blue Top Wing to Pink Bottom Wing
+        ctx.strokeStyle = "#111827";
+        ctx.lineWidth = 3.2;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-2, -15);
+        ctx.lineTo(1, 18);
+        ctx.stroke();
+
+        // 7. 4-BLADE BLACK PROPELLER ON FRONT CAP (rotating smoothly in 3/4 perspective)
+        ctx.save();
+        ctx.translate(54, 6);
+        ctx.scale(0.68, 1.0); // Foreshortened 3/4 ellipse plane
+
+        for (let b = 0; b < 4; b++) {
+          const ang = propAngle + (b * Math.PI) / 2;
+          ctx.save();
+          ctx.rotate(ang);
+          ctx.fillStyle = "#18181b";
+          ctx.strokeStyle = "#09090b";
+          ctx.lineWidth = 1.2;
+          roundRectPath(ctx, -3.6, -27, 7.2, 54, 2.2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Propeller center hub ring
+        ctx.fillStyle = "#27272a";
+        ctx.beginPath();
+        ctx.arc(0, 0, 5.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#a1a1aa";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        ctx.fillStyle = "#09090b";
+        ctx.beginPath();
+        ctx.arc(0, 0, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+        ctx.restore();
+      }
+
+      function drawParticlesAndPopups() {
+        for (const p of particles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        for (const pop of popups) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, pop.life * 1.4);
+          ctx.font = "800 15px sans-serif";
+          ctx.textAlign = "center";
+          ctx.strokeStyle = "rgba(10, 15, 30, 0.85)";
+          ctx.lineWidth = 4;
+          ctx.strokeText(pop.text, pop.x, pop.y);
+          ctx.fillStyle = pop.color;
+          ctx.fillText(pop.text, pop.x, pop.y);
+          ctx.restore();
+        }
+      }
+
+      function roundRectPath(context, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        context.beginPath();
+        context.moveTo(x + radius, y);
+        context.arcTo(x + w, y, x + w, y + h, radius);
+        context.arcTo(x + w, y + h, x, y + h, radius);
+        context.arcTo(x, y + h, x, y, radius);
+        context.arcTo(x, y, x + w, y, radius);
+        context.closePath();
+      }
+
+      function render() {
+        ctx.save();
+        if (screenShake > 0) {
+          const sx = (Math.random() - 0.5) * screenShake;
+          const sy = (Math.random() - 0.5) * screenShake;
+          ctx.translate(sx, sy);
+        }
+
+        drawBackground();
+
+        for (const obs of obstacles) {
+          drawObstacle(obs);
+        }
+
+        for (const ph of iphones) {
+          drawIphone(ph);
+        }
+
+        drawBochkoletAndPilot();
+        drawParticlesAndPopups();
+
+        ctx.restore();
+      }
+
+      let lastTimestamp = performance.now();
+
+      function loop(now) {
+        const rawDt = (now - lastTimestamp) / 1000;
+        lastTimestamp = now;
+        const dt = Math.min(0.05, Math.max(0.001, rawDt));
+
+        update(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+      initClouds();
+      render();
+      requestAnimationFrame(loop);
+    })();
   </script>
 </body>
 </html>
